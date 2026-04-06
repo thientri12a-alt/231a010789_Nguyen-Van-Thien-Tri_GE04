@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ứng Dụng Phim</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>MovieApp</h1>
+        <div class="theme-switch-wrapper">
+            <span>Giao diện Tối</span>
+            <label class="theme-switch" for="checkbox">
+                <input type="checkbox" id="checkbox" />
+                <div class="slider round"></div>
+            </label>
+        </div>
+    </header>
+
+    <main class="app-layout">
+        <aside class="sidebar">
+            <h2>Bộ lọc</h2>
+            <p>Khu vực này dành cho các tính năng lọc (Thể loại, Năm, Đánh giá...) sẽ được thiết lập bằng JS.</p>
+        </aside>
+
+        <section class="main-content">
+            <div class="movies-grid">
+                <div class="movie-card">
+                    <img src="https://via.placeholder.com/300x450" alt="Poster phim 1">
+                    <div class="movie-info">
+                        <h3>Inception</h3>
+                        <p>2010</p>
+                    </div>
+                </div>
+
+                <div class="movie-card">
+                    <img src="https://via.placeholder.com/300x450" alt="Poster phim 2">
+                    <div class="movie-info">
+                        <h3>Interstellar</h3>
+                        <p>2014</p>
+                    </div>
+                </div>
+
+                <div class="movie-card">
+                    <img src="https://via.placeholder.com/300x450" alt="Poster phim 3">
+                    <div class="movie-info">
+                        <h3>The Dark Knight</h3>
+                        <p>2008</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const toggleSwitch = document.querySelector('.theme-switch input[type="checkbox"]');
+        toggleSwitch.addEventListener('change', function(e) {
+            if (e.target.checked) {
+                document.body.classList.add('dark-mode');
+            } else {
+                document.body.classList.remove('dark-mode');
+            }
+        });
+    </script>
+    <div id="movieModal" class="modal">
+    <div class="modal-content">
+        <span class="close-button">&times;</span>
+        <div id="modalBody" class="modal-grid">
+            </div>
+    </div>
+</div>
+</body>
+</html>

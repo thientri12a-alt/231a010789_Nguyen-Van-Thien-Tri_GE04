@@ -1,0 +1,215 @@
+// Mảng dữ liệu phim mẫu (giả lập file js/app.js đã cho)
+const movies = [
+    { id: 1, title: "Inception", year: 2010, genre: "Hành động", poster: "images/pt1.jpg" },
+    { id: 2, title: "Interstellar", year: 2014, genre: "Khoa học viễn tưởng", poster: "images/pt2.jpg" },
+    { id: 3, title: "The Dark Knight", year: 2008, genre: "Hành động", poster: "images/pt3.jpg" },
+    { id: 4, title: "Titanic", year: 1997, genre: "Tình cảm", poster: "images/pt3.jpg" },
+    { id: 5, title: "Avatar", year: 2009, genre: "Khoa học viễn tưởng", poster: "images/pt3.jpg" },
+    { id: 6, title: "The Matrix", year: 1999, genre: "Hành động", poster: "images/pt3.jpg" }
+];
+
+// --- CÁC PHẦN TỬ DOM ---
+const moviesGrid = document.querySelector('.movies-grid');
+const sidebar = document.querySelector('.sidebar');
+
+// Khởi tạo HTML cho ô tìm kiếm và khu vực chứa checkbox trong Sidebar
+sidebar.innerHTML += `
+    <div class="search-box" style="margin-top: 20px; margin-bottom: 20px;">
+        <input type="text" id="searchInput" placeholder="Tìm kiếm tên phim..." 
+               style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;">
+    </div>
+    <div id="genreFilters"></div>
+`;
+
+const searchInput = document.getElementById('searchInput');
+const genreFiltersContainer = document.getElementById('genreFilters');
+
+// ==========================================
+// 1. HIỂN THỊ DỮ LIỆU
+// ==========================================
+function renderMovies(movieArray) {
+    const moviesGrid = document.querySelector('.movies-grid');
+    moviesGrid.innerHTML = ''; 
+
+    movieArray.forEach(movie => {
+        const card = document.createElement('div');
+        card.className = 'movie-card';
+        // Khi chạy, src sẽ trở thành "images/inception.jpg"
+        card.innerHTML = `
+            <img src="${movie.poster}" alt="${movie.title}">
+            <div class="movie-info">
+                <h3>${movie.title}</h3>
+                <p>${movie.year} | <strong>${movie.genre}</strong></p>
+            </div>
+        `;
+        moviesGrid.appendChild(card);
+    });
+}
+
+// ==========================================
+// 2. TẠO CHECKBOX THỂ LOẠI TỰ ĐỘNG
+// ==========================================
+function renderGenres() {
+    // Dùng Set để trích xuất các thể loại duy nhất, tránh trùng lặp
+    const uniqueGenres = [...new Set(movies.map(movie => movie.genre))];
+
+    uniqueGenres.forEach(genre => {
+        const label = document.createElement('label');
+        label.style.display = 'block';
+        label.style.marginBottom = '8px';
+        label.style.cursor = 'pointer';
+        label.innerHTML = `
+            <input type="checkbox" class="genre-checkbox" value="${genre}">
+            ${genre}
+        `;
+        genreFiltersContainer.appendChild(label);
+    });
+
+    // Lắng nghe sự kiện thay đổi trên các checkbox vừa tạo
+    const checkboxes = document.querySelectorAll('.genre-checkbox');
+    checkboxes.forEach(cb => {
+        cb.addEventListener('change', filterMovies);
+    });
+}
+
+// ==========================================
+// 3 & 4. TƯ DUY TÍCH HỢP (LỌC & TÌM KIẾM ĐỒNG THỜI)
+// ==========================================
+function filterMovies() {
+    // Lấy từ khóa tìm kiếm
+    const searchTerm = searchInput.value.toLowerCase().trim();
+
+    // Lấy danh sách các thể loại đang được tích chọn
+    const checkedBoxes = document.querySelectorAll('.genre-checkbox:checked');
+    const selectedGenres = Array.from(checkedBoxes).map(cb => cb.value);
+
+    // Bắt đầu lọc mảng dữ liệu gốc
+    const filteredMovies = movies.filter(movie => {
+        // Điều kiện 1: Tên phim có chứa từ khóa không?
+        const isNameMatch = movie.title.toLowerCase().includes(searchTerm);
+
+        // Điều kiện 2: Thể loại phim có nằm trong danh sách đang chọn không?
+        // Nếu không có checkbox nào được chọn (selectedGenres.length === 0), mặc định là Pass.
+        const isGenreMatch = selectedGenres.length === 0 || selectedGenres.includes(movie.genre);
+
+        // CẢ HAI ĐIỀU KIỆN phải ĐÚNG (Toán tử AND)
+        return isNameMatch && isGenreMatch;
+    });
+
+    // Cập nhật lại giao diện với mảng đã lọc
+    renderMovies(filteredMovies);
+}
+
+// ==========================================
+// 5. TỐI ƯU HÓA HIỆU NĂNG BẰNG DEBOUNCE
+// ==========================================
+function debounce(func, delay) {
+    let timeoutId;
+    return function (...args) {
+        // Nếu người dùng tiếp tục gõ, hủy cái hẹn (timer) cũ
+        clearTimeout(timeoutId);
+        
+        // Đặt một cái hẹn mới. Hàm func chỉ chạy khi timer hoàn tất (nghỉ gõ đủ thời gian)
+        timeoutId = setTimeout(() => {
+            func.apply(this, args);
+        }, delay);
+    };
+}
+
+// Áp dụng debounce cho input tìm kiếm (đợi 400ms sau khi ngừng gõ mới lọc)
+const debouncedSearch = debounce(filterMovies, 400);
+searchInput.addEventListener('input', debouncedSearch);
+
+// ==========================================
+// KHỞI TẠO ỨNG DỤNG (INITIALIZATION)
+// ==========================================
+function initApp() {
+    renderGenres();      // Render bộ lọc
+    renderMovies(movies); // Render toàn bộ phim lúc mới vào trang
+}
+// Giả định dữ liệu phim có thêm thông tin chi tiết (Dùng cho Bài 3)
+const detailedMovies = [
+    { 
+        id: 1, title: "Inception", year: 2010, genre: "Hành động", 
+        director: "Christopher Nolan", cast: "Leonardo DiCaprio, Joseph Gordon-Levitt",
+        desc: "Một kẻ trộm có khả năng xâm nhập vào giấc mơ của người khác để đánh cắp bí mật.",
+        poster: "https://via.placeholder.com/300x450" 
+    },
+    // ... các phim khác tương tự
+];
+
+const modal = document.getElementById('movieModal');
+const modalBody = document.getElementById('modalBody');
+const closeBtn = document.querySelector('.close-button');
+
+// ==========================================
+// 1. XỬ LÝ MODAL CHI TIẾT
+// ==========================================
+
+// Hàm hiển thị Modal
+function openModal(movieId) {
+    const movie = detailedMovies.find(m => m.id === movieId);
+    if (!movie) return;
+
+    modalBody.innerHTML = `
+        <img src="${movie.poster}" alt="${movie.title}">
+        <div class="modal-info">
+            <h2>${movie.title} (${movie.year})</h2>
+            <p><strong>Thể loại:</strong> ${movie.genre}</p>
+            <p><strong>Mô tả:</strong> ${movie.desc || "Đang cập nhật nội dung..."}</p>
+            <ul>
+                <li><strong>Đạo diễn:</strong> ${movie.director || "N/A"}</li>
+                <li><strong>Diễn viên:</strong> ${movie.cast || "N/A"}</li>
+            </ul>
+        </div>
+    `;
+    modal.style.display = 'block';
+}
+
+// Đóng Modal khi bấm nút X hoặc bấm ra ngoài vùng nội dung
+closeBtn.onclick = () => modal.style.display = 'none';
+window.onclick = (event) => {
+    if (event.target == modal) modal.style.display = 'none';
+};
+
+// Cập nhật hàm renderMovies để gắn sự kiện click vào Card
+function renderMovies(movieArray) {
+    moviesGrid.innerHTML = '';
+    movieArray.forEach(movie => {
+        const card = document.createElement('div');
+        card.className = 'movie-card';
+        card.onclick = () => openModal(movie.id); // Gắn sự kiện click
+        card.innerHTML = `
+            <img src="${movie.poster}" alt="Poster ${movie.title}">
+            <div class="movie-info">
+                <h3>${movie.title}</h3>
+                <p>${movie.year} | <strong>${movie.genre}</strong></p>
+            </div>
+        `;
+        moviesGrid.appendChild(card);
+    });
+}
+
+// ==========================================
+// 2. HOÀN THIỆN LIGHT/DARK MODE (LƯU LOCALSTORAGE)
+// ==========================================
+
+const toggleSwitch = document.querySelector('.theme-switch input[type="checkbox"]');
+const currentTheme = localStorage.getItem('theme');
+
+// Kiểm tra nếu trước đó người dùng đã chọn Dark Mode
+if (currentTheme === 'dark') {
+    document.body.classList.add('dark-mode');
+    toggleSwitch.checked = true;
+}
+
+toggleSwitch.addEventListener('change', function(e) {
+    if (e.target.checked) {
+        document.body.classList.add('dark-mode');
+        localStorage.setItem('theme', 'dark'); // Lưu trạng thái
+    } else {
+        document.body.classList.remove('dark-mode');
+        localStorage.setItem('theme', 'light'); // Lưu trạng thái
+    }
+});
+initApp();

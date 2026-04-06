@@ -1,0 +1,243 @@
+/* =========================================
+   1. KHAI BÁO BIẾN CHO LIGHT/DARK MODE
+========================================= */
+:root {
+    /* Chế độ Sáng (Mặc định) */
+    --bg-color: #f4f6f8;
+    --text-color: #333333;
+    --header-bg: #ffffff;
+    --sidebar-bg: #e2e8f0;
+    --card-bg: #ffffff;
+    --shadow-color: rgba(0, 0, 0, 0.1);
+    --shadow-hover: rgba(0, 0, 0, 0.25);
+    --accent-color: #3b82f6;
+}
+
+body.dark-mode {
+    /* Chế độ Tối */
+    --bg-color: #121212;
+    --text-color: #e0e0e0;
+    --header-bg: #1e1e1e;
+    --sidebar-bg: #2d3748;
+    --card-bg: #242424;
+    --shadow-color: rgba(0, 0, 0, 0.5);
+    --shadow-hover: rgba(0, 0, 0, 0.8);
+    --accent-color: #60a5fa;
+}
+
+/* =========================================
+   2. RESET & SETUP CHUNG
+========================================= */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* =========================================
+   3. HEADER & NÚT TOGGLE SWITCH
+========================================= */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2rem;
+    background-color: var(--header-bg);
+    box-shadow: 0 2px 5px var(--shadow-color);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.theme-switch-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+}
+
+/* Thiết kế nút switch */
+.theme-switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 28px;
+}
+
+.theme-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #ccc;
+    transition: 0.4s;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: 0.4s;
+}
+
+input:checked + .slider {
+    background-color: var(--accent-color);
+}
+
+input:checked + .slider:before {
+    transform: translateX(22px);
+}
+
+.slider.round {
+    border-radius: 34px;
+}
+
+.slider.round:before {
+    border-radius: 50%;
+}
+
+/* =========================================
+   4. BỐ CỤC CHÍNH (CSS GRID)
+========================================= */
+.app-layout {
+    display: grid;
+    /* Cột trái 250px cho sidebar, cột phải chiếm phần còn lại */
+    grid-template-columns: 250px 1fr;
+    gap: 20px;
+    padding: 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+    min-height: calc(100vh - 70px);
+}
+
+.sidebar {
+    background-color: var(--sidebar-bg);
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.sidebar h2 {
+    margin-bottom: 15px;
+    font-size: 1.2rem;
+}
+
+.sidebar p {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    opacity: 0.8;
+}
+
+/* =========================================
+   5. KHU VỰC THẺ PHIM (CARD & GRID)
+========================================= */
+.movies-grid {
+    display: grid;
+    /* Tự động tính toán số cột, mỗi thẻ tối thiểu 220px */
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.movie-card {
+    background-color: var(--card-bg);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 8px var(--shadow-color);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
+}
+
+/* Hiệu ứng hover: phóng to nhẹ và đổ bóng đậm hơn */
+.movie-card:hover {
+    transform: scale(1.05);
+    box-shadow: 0 12px 24px var(--shadow-hover);
+}
+
+.movie-card img {
+    width: 100%;
+    height: 320px;
+    object-fit: cover;
+    display: block;
+}
+
+.movie-info {
+    padding: 15px;
+}
+
+.movie-info h3 {
+    font-size: 1.1rem;
+    margin-bottom: 5px;
+}
+
+.movie-info p {
+    font-size: 0.9rem;
+    opacity: 0.7;
+}
+/* =========================================
+   6. MODAL STYLES
+========================================= */
+.modal {
+    display: none; /* Ẩn mặc định */
+    position: fixed;
+    z-index: 1000;
+    left: 0; top: 0;
+    width: 100%; height: 100%;
+    background-color: rgba(0, 0, 0, 0.8); /* Làm tối nền */
+    backdrop-filter: blur(5px); /* Làm mờ nền phía sau */
+}
+
+.modal-content {
+    background-color: var(--card-bg);
+    margin: 5% auto;
+    padding: 30px;
+    border-radius: 15px;
+    width: 80%;
+    max-width: 800px;
+    position: relative;
+    color: var(--text-color);
+    animation: zoomIn 0.3s ease;
+}
+
+@keyframes zoomIn {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.close-button {
+    position: absolute;
+    right: 20px; top: 10px;
+    font-size: 35px;
+    cursor: pointer;
+    color: var(--text-color);
+}
+
+.modal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 30px;
+}
+
+.modal-grid img {
+    width: 100%;
+    border-radius: 10px;
+}
+
+.modal-info h2 { margin-bottom: 10px; color: var(--accent-color); }
+.modal-info p { margin-bottom: 15px; line-height: 1.6; }
+.modal-info ul { list-style: none; }
+.modal-info li { margin-bottom: 5px; font-size: 0.95rem; }
